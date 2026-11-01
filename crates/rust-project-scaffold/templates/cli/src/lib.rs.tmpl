@@ -7,10 +7,15 @@ use std::{
     io::{self, Write},
     path::{Path, PathBuf},
 };
-use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
+use unicode_width::UnicodeWidthStr;
 
 pub const BINARY: &str = "{% endraw %}{{ binary }}{% raw %}";
 pub const SKILL: &str = include_str!("../skills/{% endraw %}{{ binary }}{% raw %}/SKILL.md");
+
+/// The narrowest description column worth keeping. Below it a description reads as
+/// a stack of single words, so it moves under its label.
+const MIN_DESCRIPTION_COLUMNS: usize = 20;
+const STACKED_INDENT: &str = "    ";
 
 /// Display settings; filesystem operations always retain their native paths.
 #[derive(Clone, Debug)]
@@ -86,7 +91,15 @@ fn decorate(command: Command, mode: &Mode) -> Command {
         .mut_subcommands(|child| decorate(child, mode))
 }
 
-fn tree_rows(command: &Command, prefix: &str, mode: &Mode, rows: &mut Vec<(String, String)>) {
+/// One command in the tree. `rail` starts every continuation line, so the branch
+/// lines stay unbroken beside a description that wraps.
+struct TreeRow {
+    label: String,
+    description: String,
+    rail: String,
+}
+
+fn tree_rows(command: &Command, prefix: &str, mode: &Mode, rows: &mut Vec<TreeRow>) {
     let children: Vec<_> = command
         .get_subcommands()
         .filter(|child| !child.is_hide_set())
@@ -100,13 +113,6 @@ fn tree_rows(command: &Command, prefix: &str, mode: &Mode, rows: &mut Vec<(Strin
         } else {
             "├─ "
         };
-        rows.push((
-            format!("{prefix}{branch}{}", child.get_name()),
-            child
-                .get_about()
-                .map(ToString::to_string)
-                .unwrap_or_default(),
-        ));
         let continuation = if mode.agent {
             "  "
         } else if last {
@@ -114,7 +120,16 @@ fn tree_rows(command: &Command, prefix: &str, mode: &Mode, rows: &mut Vec<(Strin
         } else {
             "│  "
         };
-        tree_rows(child, &format!("{prefix}{continuation}"), mode, rows);
+        let rail = format!("{prefix}{continuation}");
+        rows.push(TreeRow {
+            label: format!("{prefix}{branch}{}", child.get_name()),
+            description: child
+                .get_about()
+                .map(ToString::to_string)
+                .unwrap_or_default(),
+            rail: rail.clone(),
+        });
+        tree_rows(child, &rail, mode, rows);
     }
 }
 
@@ -124,23 +139,13 @@ fn command_tree(command: &Command, mode: &Mode) -> String {
     if rows.is_empty() {
         return String::new();
     }
-    let column = rows
-        .iter()
-        .map(|(label, _)| label.width())
-        .max()
-        .unwrap_or(0)
-        + 2;
+    let column = rows.iter().map(|row| row.label.width()).max().unwrap_or(0) + 2;
     let mut result = String::from("Commands:\n");
-    for (label, description) in rows {
-        let line = if mode.agent {
-            format!("{label}: {description}")
-        } else {
-            format!("{label}{}{description}", " ".repeat(column - label.width()))
-        };
+    for row in rows {
         result.push_str(&if mode.agent {
-            line
+            format!("{}: {}", row.label, row.description)
         } else {
-            trim_line(&line, mode.width)
+            render_row(&row, column, mode.width)
         });
         result.push('\n');
     }
@@ -148,24 +153,47 @@ fn command_tree(command: &Command, mode: &Mode) -> String {
     result
 }
 
-fn trim_line(line: &str, width: usize) -> String {
-    if line.width() <= width {
-        return line.into();
-    }
-    let ellipsis = if width >= 3 { "..." } else { "" };
-    let maximum = width.saturating_sub(ellipsis.len());
-    let mut used = 0;
-    let mut result = String::new();
-    for character in line.chars() {
-        let columns = character.width().unwrap_or(0);
-        if used + columns > maximum {
-            break;
+/// Keeps a description in its column while the column is wide enough to read, and
+/// otherwise moves it under the label. Help text is wrapped and never cut.
+fn render_row(row: &TreeRow, column: usize, width: usize) -> String {
+    let lines = if width.saturating_sub(column) < MIN_DESCRIPTION_COLUMNS {
+        let indent = format!("{}{STACKED_INDENT}", row.rail);
+        let mut lines = vec![row.label.clone()];
+        lines.extend(wrap_words(&indent, &row.description, &indent, width));
+        lines
+    } else {
+        let first = format!("{}{}", row.label, " ".repeat(column - row.label.width()));
+        let rail_padding = column.saturating_sub(row.rail.width());
+        let cont = format!("{}{}", row.rail, " ".repeat(rail_padding));
+        wrap_words(&first, &row.description, &cont, width)
+    };
+    lines
+        .iter()
+        .map(|line| line.trim_end())
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// Breaks text between words so lines fit `width` columns. The first line starts
+/// with `first` and later lines with `cont`. A word wider than the room left stays
+/// whole on its own line, since breaking inside it would change what it says.
+fn wrap_words(first: &str, text: &str, cont: &str, width: usize) -> Vec<String> {
+    let mut lines = Vec::new();
+    let mut line = first.to_owned();
+    let mut is_empty = true;
+    for word in text.split_whitespace() {
+        if !is_empty && line.width() + 1 + word.width() > width {
+            lines.push(std::mem::replace(&mut line, cont.to_owned()));
+            is_empty = true;
         }
-        used += columns;
-        result.push(character);
+        if !is_empty {
+            line.push(' ');
+        }
+        line.push_str(word);
+        is_empty = false;
     }
-    result.push_str(ellipsis);
-    result
+    lines.push(line);
+    lines
 }
 
 /// Folds only an actual home-directory path prefix, preserving sibling names.
@@ -284,14 +312,15 @@ pub fn write_status(stdout: &mut dyn Write, mode: &Mode, current: &Path) -> io::
 
 #[cfg(test)]
 mod tests {
-    use super::trim_line;
+    use super::wrap_words;
+
     #[test]
-    fn trimming_counts_terminal_columns_and_handles_tiny_widths() {
-        assert_eq!(trim_line("abc", 3), "abc");
-        assert_eq!(trim_line("abcdef", 5), "ab...");
-        assert_eq!(trim_line("界界ab", 5), "界...");
-        assert_eq!(trim_line("界a", 1), "");
-        assert_eq!(trim_line("abcd", 2), "ab");
-        assert_eq!(trim_line("abcd", 0), "");
+    fn wrapping_counts_terminal_columns_and_keeps_every_word() {
+        assert_eq!(wrap_words("", "abc", "", 3), ["abc"]);
+        assert_eq!(wrap_words("", "ab cd ef", "", 5), ["ab cd", "ef"]);
+        assert_eq!(wrap_words("", "界界 界", "", 4), ["界界", "界"]);
+        assert_eq!(wrap_words("", "abcdef", "", 2), ["abcdef"]);
+        assert_eq!(wrap_words("> ", "ab cd", "  ", 5), ["> ab", "  cd"]);
+        assert_eq!(wrap_words("", "", "", 5), [""]);
     }
 }{% endraw %}

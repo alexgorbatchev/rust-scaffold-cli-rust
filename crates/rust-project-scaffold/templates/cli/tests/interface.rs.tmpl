@@ -111,12 +111,22 @@ fn every_help_screen_has_the_correct_alert_and_full_subtree() {
         ..mode(false)
     };
     let help = command(&narrow).render_help().to_string();
-    assert!(help.contains("..."));
-    assert!(
-        help.lines()
-            .filter(|line| line.contains('─'))
-            .all(|line| unicode_width::UnicodeWidthStr::width(line) <= 24)
-    );
+    assert!(!help.contains("..."), "help must never be cut:\n{help}");
+    let words: Vec<_> = help.split_whitespace().collect();
+    for expected in "Show readiness, version, and working directory".split(' ') {
+        assert!(words.contains(&expected), "lost {expected}:\n{help}");
+    }
+    let (_, tree) = help.split_once("Commands:\n").expect("command tree");
+    let (tree, _) = tree.split_once("\n\n").expect("end of command tree");
+    for line in tree.lines() {
+        assert_eq!(line, line.trim_end(), "trailing whitespace");
+        assert!(unicode_width::UnicodeWidthStr::width(line) <= 24, "{line}");
+    }
+    let continuation = tree
+        .lines()
+        .find(|line| line.contains("readiness"))
+        .expect("status description");
+    assert!(continuation.starts_with('│'), "rail lost: {continuation}");
 }
 
 #[test]

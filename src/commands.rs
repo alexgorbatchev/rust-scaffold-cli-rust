@@ -1,10 +1,13 @@
 use clap::{Arg, ArgAction, Command, value_parser};
-use cli_command_kit::{HelpOptions, Mode};
+use cli_command_kit::{HelpOptions, Mode, SkillSource};
 use std::path::PathBuf;
 
 pub fn help_options() -> HelpOptions {
     HelpOptions {
-        skill: Some(crate::SKILL.into()),
+        skill: Some(
+            SkillSource::new("alexgorbatchev/rust-scaffold-cli-rust", "main")
+                .expect("the fixed skill source names a GitHub repository"),
+        ),
         ..HelpOptions::default()
     }
 }

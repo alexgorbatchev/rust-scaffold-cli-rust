@@ -1,6 +1,9 @@
 use cli_command_kit::Mode;
 use rust_project_scaffold::{CancellationToken, Programs};
-use rust_scaffold_cli::{Error, SKILL, command, execute, help_options};
+use rust_scaffold_cli::{Error, command, execute, help_options};
+
+const SKILL: &str = "Install the rust-scaffold skill using the Skills CLI:\n\n  npx skills add alexgorbatchev/rust-scaffold-cli-rust --skill rust-scaffold\n\nSkill:\n\n  https://github.com/alexgorbatchev/rust-scaffold-cli-rust/tree/main/skills/rust-scaffold\n";
+const GUIDE: &str = include_str!("../skills/rust-scaffold/SKILL.md");
 use std::{
     ffi::OsString,
     io::{self, Write},
@@ -77,7 +80,7 @@ async fn help_all_live_paths_alert_and_embedded_skill_work_without_checkout() {
 
 #[test]
 fn guide_covers_the_live_interface() {
-    let missing = cli_command_kit::skill_omissions(&command(Mode::Agent), &help_options(), SKILL);
+    let missing = cli_command_kit::skill_omissions(&command(Mode::Agent), &help_options(), GUIDE);
     assert!(missing.is_empty(), "{}", missing.join("\n"));
 }
 

@@ -11,8 +11,6 @@ use std::{
     path::PathBuf,
 };
 
-pub const SKILL: &str = include_str!("../skills/rust-scaffold/SKILL.md");
-
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error(transparent)]
@@ -76,7 +74,7 @@ where
         writeln!(output, "{}", env!("CARGO_PKG_VERSION"))?;
         return Ok(());
     }
-    if cli_command_kit::write_skill(&matches, &help_options(), output)? {
+    if cli_command_kit::write_skill(&command(mode), &matches, &help_options(), output)? {
         return Ok(());
     }
     match matches.subcommand() {

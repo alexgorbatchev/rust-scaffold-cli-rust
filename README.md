@@ -14,7 +14,7 @@
 
 # How it Really Works
 
-- Templates and the agent guide are embedded; generation and `skill` work without the source checkout. The executable is Rust and its generated projects are Rust.
+- Templates are embedded; generation and `skill` work without the source checkout. The executable is Rust and its generated projects are Rust.
 - Owner discovery may query GitHub using configured `gh` authentication. Explicit `--repository` and `--author` avoid identity probes. Git initialization and `cargo generate-lockfile` run after generation unless skipped; lockfile generation can download registry metadata.
 - `--force` replaces generated paths and keeps unrelated files. Ordinary publication failures roll back changes. Failed restoration retains recovery backups and reports their location. Keep exclusive control of the target during generation; separate file replacements are not crash-atomic.
 - `AGENT=1` prints compact key-value results; ordinary mode prints summaries and next steps. Results go to stdout and returned errors appear once on stderr. Displayed home paths use `~`.
@@ -85,7 +85,7 @@ String flags have empty parser defaults; empty values select the resolved defaul
 
 # Agent Guide
 
-Run `AGENT=1 rust-scaffold skill` to read the complete embedded usage guide offline. The canonical local guide is [skills/rust-scaffold/SKILL.md](skills/rust-scaffold/SKILL.md); publication of this Rust project's skill is pending.
+Run `AGENT=1 rust-scaffold skill` to print how to install the usage guide with the Skills CLI. The canonical local guide is [skills/rust-scaffold/SKILL.md](skills/rust-scaffold/SKILL.md); publication of this Rust project's skill is pending.
 
 # License
 

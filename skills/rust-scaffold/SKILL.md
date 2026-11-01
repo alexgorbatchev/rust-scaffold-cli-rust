@@ -31,7 +31,7 @@ Stdout holds help, results, completion scripts, and this guide; stderr prints on
 - `rust-scaffold lib`: show library project commands.
 - `rust-scaffold lib create [path]`: create a Rust library; aliases `init`, `new`. Optional path defaults to `.`.
 - `rust-scaffold lib inspect [path]`: inspect library standard components; optional path defaults to `.`.
-- `rust-scaffold skill`: print this complete guide verbatim, offline, identically in both modes. Takes no arguments.
+- `rust-scaffold skill`: print how to install this guide with the Skills CLI, offline, identically in both modes. Takes no arguments.
 - `rust-scaffold completion`: show shell choices.
 - `rust-scaffold completion bash`, `rust-scaffold completion zsh`, `rust-scaffold completion fish`, `rust-scaffold completion powershell`: print the native shell script. `--no-descriptions` bool default false omits suggestions' descriptions.
 - `rust-scaffold help [COMMAND]...`: show help for a command path; native generated help query paths are listed below.
