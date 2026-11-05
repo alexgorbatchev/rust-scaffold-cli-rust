@@ -16,7 +16,7 @@ fn script(directory: &Path, name: &str, body: &str) -> PathBuf {
 
 #[tokio::test]
 async fn identity_prefers_github_and_git_author_without_extra_owner_probes() {
-    let directory = tempfile::tempdir_in(concat!(env!("CARGO_MANIFEST_DIR"), "/.tmp")).unwrap();
+    let directory = tempfile::tempdir().unwrap();
     let gh = script(
         directory.path(),
         "gh",
@@ -41,7 +41,7 @@ async fn identity_prefers_github_and_git_author_without_extra_owner_probes() {
 
 #[tokio::test]
 async fn identity_skips_invalid_empty_or_failed_probes_and_unneeded_processes() {
-    let directory = tempfile::tempdir_in(concat!(env!("CARGO_MANIFEST_DIR"), "/.tmp")).unwrap();
+    let directory = tempfile::tempdir().unwrap();
     for response in [
         "printf 'invalid owner'",
         "printf '\\377'",

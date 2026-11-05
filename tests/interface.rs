@@ -68,7 +68,7 @@ async fn help_all_live_paths_alert_and_embedded_skill_work_without_checkout() {
         assert_eq!(text(&["rust-scaffold", "skill"], mode).await, SKILL);
     }
     let output = std::process::Command::new(env!("CARGO_BIN_EXE_rust-scaffold"))
-        .current_dir(tempfile::tempdir_in(".tmp").unwrap().path())
+        .current_dir(tempfile::tempdir().unwrap().path())
         .env("AGENT", "yes")
         .arg("skill")
         .output()

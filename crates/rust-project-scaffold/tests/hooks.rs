@@ -15,7 +15,7 @@ fn options(target: &std::path::Path) -> Options {
 
 #[tokio::test]
 async fn cargo_hook_generates_the_lockfile_in_the_published_project() {
-    let directory = tempfile::tempdir_in(concat!(env!("CARGO_MANIFEST_DIR"), "/.tmp")).unwrap();
+    let directory = tempfile::tempdir().unwrap();
     let script = directory.path().join("cargo");
     fs::write(&script, "#!/bin/sh\n[ -f Cargo.toml ] || exit 7\n[ \"$#\" = 1 ] && [ \"$1\" = generate-lockfile ] || exit 8\nprintf 'version = 4\\n' > Cargo.lock\n").unwrap();
     fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
@@ -41,7 +41,7 @@ async fn cargo_hook_generates_the_lockfile_in_the_published_project() {
 
 #[tokio::test]
 async fn failed_hooks_are_nonfatal_and_an_existing_git_directory_skips_initialization() {
-    let directory = tempfile::tempdir_in(concat!(env!("CARGO_MANIFEST_DIR"), "/.tmp")).unwrap();
+    let directory = tempfile::tempdir().unwrap();
     let script = directory.path().join("failure");
     fs::write(&script, "#!/bin/sh\nprintf 'hook failure' >&2\nexit 7\n").unwrap();
     fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
@@ -74,7 +74,7 @@ async fn failed_hooks_are_nonfatal_and_an_existing_git_directory_skips_initializ
 #[tokio::test]
 async fn successful_git_hook_initializes_main_and_cancellation_after_publish_reports_partial_state()
 {
-    let directory = tempfile::tempdir_in(concat!(env!("CARGO_MANIFEST_DIR"), "/.tmp")).unwrap();
+    let directory = tempfile::tempdir().unwrap();
     let project = directory.path().join("native-git");
     let mut configuration = options(&project);
     configuration.run_lockfile = false;

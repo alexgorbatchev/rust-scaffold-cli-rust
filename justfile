@@ -23,16 +23,14 @@ _lint:
 
 [private]
 _test:
-    mkdir -p .tmp crates/rust-project-scaffold/.tmp
-    cargo test --package rust-scaffold-cli --all-targets --locked
+    bash scripts/test-run.sh cargo test --package rust-scaffold-cli --all-targets --locked
 
 docs:
-    cargo test --package rust-scaffold-cli --doc --locked
+    bash scripts/test-run.sh cargo test --package rust-scaffold-cli --doc --locked
     RUSTDOCFLAGS='-D warnings' cargo doc --package rust-scaffold-cli --no-deps --locked
 
 coverage:
-    mkdir -p .tmp crates/rust-project-scaffold/.tmp
-    cargo llvm-cov --package rust-scaffold-cli --exclude-from-report rust-project-scaffold --all-targets --locked --fail-under-lines 90
+    bash scripts/test-run.sh cargo llvm-cov --package rust-scaffold-cli --exclude-from-report rust-project-scaffold --all-targets --locked --fail-under-lines 90
 
 check: _fmt-check _lint _test docs coverage
     just rust_project_scaffold check

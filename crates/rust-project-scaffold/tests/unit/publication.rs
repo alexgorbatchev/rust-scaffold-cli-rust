@@ -7,7 +7,7 @@ use crate::{Identity, Options, ProjectKind};
 use std::fs;
 
 fn fixture() -> (tempfile::TempDir, Plan) {
-    let directory = tempfile::tempdir_in(concat!(env!("CARGO_MANIFEST_DIR"), "/.tmp")).unwrap();
+    let directory = tempfile::tempdir().unwrap();
     let mut options = Options::new(directory.path(), ProjectKind::Library);
     options.name = "demo".into();
     options.repository = "https://example.com/demo".into();
@@ -85,7 +85,7 @@ fn prepared_directory_handles_confine_writes_after_symlink_replacement() {
     let (directory, mut plan) = fixture();
     let nested = directory.path().join("nested");
     let retired = directory.path().join("retired");
-    let outside = tempfile::tempdir_in(concat!(env!("CARGO_MANIFEST_DIR"), "/.tmp")).unwrap();
+    let outside = tempfile::tempdir().unwrap();
     fs::create_dir(&nested).unwrap();
     fs::write(outside.path().join("code.rs"), "external original").unwrap();
     plan.files =

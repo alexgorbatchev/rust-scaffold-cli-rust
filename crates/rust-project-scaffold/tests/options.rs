@@ -9,7 +9,7 @@ fn identity() -> Identity {
 
 #[test]
 fn defaults_derive_native_cargo_names_and_rust_identifiers() {
-    let directory = tempfile::tempdir_in(concat!(env!("CARGO_MANIFEST_DIR"), "/.tmp")).unwrap();
+    let directory = tempfile::tempdir().unwrap();
     let cli = Options::new(directory.path().join("sample-cli"), ProjectKind::Cli)
         .normalize(&identity())
         .unwrap();

@@ -1,6 +1,6 @@
 ---
 created_on: 2026-10-14 13:34
-last_modified: 2026-10-14 23:21
+last_modified: 2026-11-05 00:13
 status: current
 ---
 
@@ -15,6 +15,7 @@ Rust command-line consumer of the internal `crates/rust-project-scaffold` packag
 - Run: `just run <args>` or `just run-ai <args>`.
 - Format: `just fmt`; check: `just check`; focused tests: `cargo test --test workflows`.
 - Use the inherited migration build locks and storage budget; preserve unfinished development caches. Scope formatting to this package.
+- Test and coverage recipes run through `scripts/test-run.sh`, which owns a unique `.tmp/test.*` directory, sets `TMPDIR`, and stops child processes before removing scratch. Use `tempfile::tempdir()` for fixtures so they stay within that run; never create a shared fixture directory under the checkout.
 - All CLI tests are offline. Supply explicit repository/author and skip hooks, or select controlled native subprocesses through the library's `Programs`; never use real GitHub identity or dependency downloads in tests.
 
 ## Contracts

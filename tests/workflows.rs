@@ -36,7 +36,7 @@ fn arguments(kind: &str, target: &Path) -> Vec<OsString> {
 
 #[tokio::test]
 async fn human_create_all_options_force_and_inspection_issues() {
-    let temp = tempfile::tempdir_in(".tmp").unwrap();
+    let temp = tempfile::tempdir().unwrap();
     for (kind, extra, value) in [("cli", "-b", "tool"), ("lib", "-p", "toolbox")] {
         let target = temp.path().join(format!("{kind}-target"));
         let mut args = arguments(kind, &target);
@@ -160,7 +160,7 @@ async fn human_create_all_options_force_and_inspection_issues() {
 
 #[tokio::test]
 async fn cancelled_operations_and_output_after_publication_are_typed() {
-    let temp = tempfile::tempdir_in(".tmp").unwrap();
+    let temp = tempfile::tempdir().unwrap();
     let token = CancellationToken::new();
     token.cancel();
     for args in [
@@ -220,7 +220,7 @@ async fn cancelled_operations_and_output_after_publication_are_typed() {
 
 #[tokio::test]
 async fn default_path_uses_child_cwd_and_raw_version_has_no_alert() {
-    let temp = tempfile::tempdir_in(".tmp").unwrap();
+    let temp = tempfile::tempdir().unwrap();
     let output = std::process::Command::new(env!("CARGO_BIN_EXE_rust-scaffold"))
         .current_dir(temp.path())
         .env("AGENT", "true")
@@ -272,7 +272,7 @@ async fn default_path_uses_child_cwd_and_raw_version_has_no_alert() {
 #[tokio::test]
 async fn native_paths_identity_hook_warnings_and_preflight_validation() {
     use std::os::unix::{ffi::OsStringExt, fs::PermissionsExt};
-    let temp = tempfile::tempdir_in(".tmp").unwrap();
+    let temp = tempfile::tempdir().unwrap();
     let log = temp.path().join("process-log");
     let program = temp.path().join("program");
     fs::write(&program, format!("#!/bin/sh\nprintf '%s\\n' \"$*\" >> '{}'\ncase \"$*\" in 'api user -q .login') printf 'owner';; 'config user.name') printf 'Full Author';; *) printf 'hook failed' >&2; exit 9;; esac\n", log.display())).unwrap();
@@ -376,7 +376,7 @@ async fn native_paths_identity_hook_warnings_and_preflight_validation() {
 #[tokio::test]
 async fn successful_hooks_and_cancellation_after_publication_preserve_write_state() {
     use std::os::unix::fs::PermissionsExt;
-    let temp = tempfile::tempdir_in(".tmp").unwrap();
+    let temp = tempfile::tempdir().unwrap();
     let program = temp.path().join("success");
     fs::write(
         &program,
@@ -466,7 +466,7 @@ fn native_binary_ctrl_c_reaps_hook_and_reports_published_state() {
             }
         }
     }
-    let temp = tempfile::tempdir_in(".tmp").unwrap();
+    let temp = tempfile::tempdir().unwrap();
     let temp_path = fs::canonicalize(temp.path()).unwrap();
     let ready = temp_path.join("ready");
     let git = temp_path.join("git");

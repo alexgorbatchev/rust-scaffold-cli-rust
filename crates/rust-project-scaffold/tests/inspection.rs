@@ -2,7 +2,7 @@ use rust_project_scaffold::{ProjectKind, inspect};
 use std::fs;
 
 fn directory() -> tempfile::TempDir {
-    tempfile::tempdir_in(concat!(env!("CARGO_MANIFEST_DIR"), "/.tmp")).unwrap()
+    tempfile::tempdir().unwrap()
 }
 fn passed(root: &std::path::Path, name: &str) -> bool {
     inspect(root, ProjectKind::Cli)

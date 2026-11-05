@@ -4,7 +4,7 @@ use rust_project_scaffold::{CancellationToken, Error, Programs};
 use std::{fs, os::unix::fs::PermissionsExt, path::Path, time::Duration};
 
 fn directory() -> tempfile::TempDir {
-    tempfile::tempdir_in(concat!(env!("CARGO_MANIFEST_DIR"), "/.tmp")).unwrap()
+    tempfile::tempdir().unwrap()
 }
 
 #[tokio::test]

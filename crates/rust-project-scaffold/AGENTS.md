@@ -1,6 +1,6 @@
 ---
 created_on: 2026-10-14 13:17
-last_modified: 2026-10-14 23:31
+last_modified: 2026-11-05 00:13
 status: current
 ---
 
@@ -21,7 +21,7 @@ This internal workspace package belongs to `rust-scaffold-cli`. Inherit `../../A
 
 - Keep the library independent of CLI output and argument parsing. Consumers use `Options`, `Plan`, `Generated`, and typed errors directly.
 - Generated Rust code lives in `templates/`; `templates/common/` supplies shared project assets. Include hidden workflow and ignore files when inspecting the embedded tree. MiniJinja renders content and relative paths with strict undefined variables and preserved final newlines.
-- Verify templates by generating both project kinds and running the actual Cargo toolchain. Generated-project tests use the repository-local `.tmp/generated-rust-target`; preserve bounded shared build storage and isolate these child builds from coverage instrumentation.
+- Verify templates by generating both project kinds and running the actual Cargo toolchain. Generated-project tests use the repository-local `.cache/generated-rust-target`; count it toward the 5 GB task artifact budget, preserve active shared build storage, and isolate child builds from coverage instrumentation. Keep generated projects and evidence logs inside the test-owned temporary directory; failure diagnostics are also printed to the test output.
 - Preserve native filesystem paths. Validate Cargo package/binary names separately from native target paths. Crate names are ASCII Rust identifiers; retain explicit overrides instead of silently transforming keywords. Serialize TOML metadata through the TOML library.
 - Inspection uses native TOML and Rust AST parsers. Recognize executable syntax rather than comments or source-string lookalikes. Keep convention checks distinct from type checking and macro expansion.
 - Publication uses retained no-follow directory handles. Never replace this with ambient path checks followed by ambient writes. Restore originals on failure, and retain recoverable originals if restoration fails.
@@ -34,4 +34,4 @@ This internal workspace package belongs to `rust-scaffold-cli`. Inherit `../../A
 - Always run project-scoped formatting. Preserve source licenses and dependency provenance in `DEPENDENCIES.md`.
 - Never edit the original Go source repository when changing Rust behavior or templates.
 - Never publish releases, tags, packages, or production deployments without explicit user authorization.
-- Persist standing rules in this file; keep progress, handoffs, and verification logs in `.tmp/` or the conversation.
+- Persist standing rules in this file; keep progress, handoffs, and retained verification logs in ignored `.state/` or the conversation.

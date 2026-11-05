@@ -31,12 +31,37 @@ fn both_generated_project_kinds_are_standalone_rust_projects() {
 /// Child workspaces never inherit instrumentation from a parent's coverage run.
 #[test]
 fn generated_rust_projects_pass_the_actual_offline_toolchain_and_coverage_gate() {
-    let temporary = Path::new(env!("CARGO_MANIFEST_DIR")).join(".tmp");
-    fs::create_dir_all(&temporary).unwrap();
-    let projects = tempfile::tempdir_in(&temporary).unwrap();
-    let evidence = temporary.join("generated-checks");
+    let before = scratch_entries();
+    check_generated_projects();
+    assert_eq!(
+        scratch_entries(),
+        before,
+        "generated checks left scratch entries"
+    );
+}
+
+fn scratch_entries() -> Vec<Vec<std::ffi::OsString>> {
+    [".tmp", "../../.tmp"]
+        .into_iter()
+        .map(|path| {
+            let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join(path);
+            let entries = match fs::read_dir(directory) {
+                Ok(entries) => entries,
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Vec::new(),
+                Err(error) => panic!("cannot inspect scratch: {error}"),
+            };
+            let mut names: Vec<_> = entries.map(|entry| entry.unwrap().file_name()).collect();
+            names.sort();
+            names
+        })
+        .collect()
+}
+
+fn check_generated_projects() {
+    let projects = tempfile::tempdir().unwrap();
+    let evidence = projects.path().join("generated-checks");
     fs::create_dir_all(&evidence).unwrap();
-    let target = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.tmp/generated-rust-target");
+    let target = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.cache/generated-rust-target");
     fs::create_dir_all(&target).unwrap();
     let target = target.canonicalize().unwrap();
     for kind in [ProjectKind::Cli, ProjectKind::Library] {

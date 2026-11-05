@@ -13,7 +13,7 @@ fn options(path: &std::path::Path, kind: ProjectKind) -> Options {
 
 #[tokio::test]
 async fn renders_embedded_rust_projects_and_scores_actual_files() {
-    let dir = tempfile::tempdir_in(concat!(env!("CARGO_MANIFEST_DIR"), "/.tmp")).unwrap();
+    let dir = tempfile::tempdir().unwrap();
     for kind in [ProjectKind::Cli, ProjectKind::Library] {
         let target = dir.path().join(kind.as_str());
         let output = generate(options(&target, kind), &CancellationToken::new())
@@ -36,7 +36,7 @@ async fn renders_embedded_rust_projects_and_scores_actual_files() {
 
 #[tokio::test]
 async fn dry_run_and_invalid_paths_never_write_outside_target() {
-    let dir = tempfile::tempdir_in(concat!(env!("CARGO_MANIFEST_DIR"), "/.tmp")).unwrap();
+    let dir = tempfile::tempdir().unwrap();
     let target = dir.path().join("project");
     let mut config = options(&target, ProjectKind::Cli);
     config.dry_run = true;
@@ -58,7 +58,7 @@ async fn dry_run_and_invalid_paths_never_write_outside_target() {
 #[tokio::test]
 async fn post_publication_git_inspection_failure_reports_existing_generated_files() {
     use std::os::unix::fs::symlink;
-    let directory = tempfile::tempdir_in(concat!(env!("CARGO_MANIFEST_DIR"), "/.tmp")).unwrap();
+    let directory = tempfile::tempdir().unwrap();
     symlink(".git", directory.path().join(".git")).unwrap();
     let mut configuration = options(directory.path(), ProjectKind::Library);
     configuration.force = true;
@@ -75,7 +75,7 @@ async fn post_publication_git_inspection_failure_reports_existing_generated_file
 
 #[tokio::test]
 async fn generated_manifest_round_trips_quoted_metadata_and_dynamic_skill_path() {
-    let dir = tempfile::tempdir_in(concat!(env!("CARGO_MANIFEST_DIR"), "/.tmp")).unwrap();
+    let dir = tempfile::tempdir().unwrap();
     let target = dir.path().join("project");
     let mut config = options(&target, ProjectKind::Cli);
     let description = "Read \"quoted\" descriptions\nwith newlines and \\slashes and \u{7f}";

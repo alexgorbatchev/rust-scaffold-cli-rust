@@ -19,7 +19,7 @@ async fn run(args: &[&str], mode: Mode) -> String {
 
 #[tokio::test]
 async fn rust_create_options_generate_native_cargo_projects() {
-    let temporary = tempfile::tempdir_in(".tmp").unwrap();
+    let temporary = tempfile::tempdir().unwrap();
     let target = temporary.path().join("rust-library");
     let output = run(
         &[
@@ -48,7 +48,7 @@ async fn rust_create_options_generate_native_cargo_projects() {
 
 #[tokio::test]
 async fn create_then_inspect_both_project_kinds() {
-    let temp = tempfile::tempdir_in(".tmp").unwrap();
+    let temp = tempfile::tempdir().unwrap();
     for (kind, extra, value) in [
         ("cli", "--binary", "example"),
         ("lib", "--crate-name", "example_lib"),
@@ -88,7 +88,7 @@ async fn create_then_inspect_both_project_kinds() {
 
 #[tokio::test]
 async fn cli_package_can_use_a_distinct_rust_crate_identifier() {
-    let temporary = tempfile::tempdir_in(".tmp").unwrap();
+    let temporary = tempfile::tempdir().unwrap();
     let target = temporary.path().join("for");
     run(
         &[
@@ -135,7 +135,7 @@ async fn root_groups_aliases_dry_run_and_raw_version() {
         run(&["rust-scaffold", "--version"], Mode::Agent).await,
         "0.1.0\n"
     );
-    let temp = tempfile::tempdir_in(".tmp").unwrap();
+    let temp = tempfile::tempdir().unwrap();
     let target = temp.path().join("demo-cli");
     let text = run(
         &[

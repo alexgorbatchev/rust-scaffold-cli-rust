@@ -20,7 +20,7 @@ fn plan(target: &Path) -> Plan {
 
 #[test]
 fn publication_rejects_nonempty_targets_and_preserves_unrelated_files_with_force() {
-    let directory = tempfile::tempdir_in(concat!(env!("CARGO_MANIFEST_DIR"), "/.tmp")).unwrap();
+    let directory = tempfile::tempdir().unwrap();
     fs::write(directory.path().join("personal.txt"), "keep").unwrap();
     let mut plan = plan(directory.path());
     assert!(plan.publish(&CancellationToken::new()).is_err());
@@ -39,7 +39,7 @@ fn publication_rejects_nonempty_targets_and_preserves_unrelated_files_with_force
 
 #[test]
 fn invalid_plan_paths_and_cancelled_publication_leave_no_project() {
-    let directory = tempfile::tempdir_in(concat!(env!("CARGO_MANIFEST_DIR"), "/.tmp")).unwrap();
+    let directory = tempfile::tempdir().unwrap();
     for path in ["../outside", "/outside", "", "nested/../../outside"] {
         let target = directory.path().join("project");
         let mut plan = plan(&target);
@@ -59,7 +59,7 @@ fn invalid_plan_paths_and_cancelled_publication_leave_no_project() {
 
 #[test]
 fn conflicting_file_and_directory_plan_is_rejected_before_any_publication() {
-    let directory = tempfile::tempdir_in(concat!(env!("CARGO_MANIFEST_DIR"), "/.tmp")).unwrap();
+    let directory = tempfile::tempdir().unwrap();
     let target = directory.path().join("project");
     let mut project = plan(&target);
     project.files = BTreeMap::from([
@@ -77,7 +77,7 @@ fn conflicting_file_and_directory_plan_is_rejected_before_any_publication() {
 #[test]
 fn force_preserves_file_permissions_and_extended_attributes() {
     use std::os::unix::fs::PermissionsExt;
-    let directory = tempfile::tempdir_in(concat!(env!("CARGO_MANIFEST_DIR"), "/.tmp")).unwrap();
+    let directory = tempfile::tempdir().unwrap();
     fs::create_dir(directory.path().join("nested")).unwrap();
     let file = directory.path().join("nested/code.rs");
     fs::write(&file, "old").unwrap();
@@ -101,7 +101,7 @@ fn force_preserves_file_permissions_and_extended_attributes() {
 #[test]
 fn symlink_destinations_and_ancestors_are_rejected_without_external_writes() {
     use std::os::unix::fs::symlink;
-    let directory = tempfile::tempdir_in(concat!(env!("CARGO_MANIFEST_DIR"), "/.tmp")).unwrap();
+    let directory = tempfile::tempdir().unwrap();
     let outside = directory.path().join("outside");
     fs::create_dir(&outside).unwrap();
     fs::write(outside.join("code.rs"), "original").unwrap();
