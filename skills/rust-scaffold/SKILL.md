@@ -4,11 +4,15 @@ description: Generate and inspect Rust CLI and library projects with rust-scaffo
 author: alexgorbatchev
 metadata:
   created_on: 2026-10-14 13:34
-  last_modified: 2026-11-22 14:18
+  last_modified: 2026-11-29 10:00
   status: current
 ---
 
 Read this guide before operating the tool. Use `AGENT=1` for compact output.
+
+## Install the skill
+
+Run `rust-scaffold skill install <dir>` to fetch the configured skill and its companion files using Git. It creates missing parent directories, rejects an existing `<dir>/rust-scaffold`, and prints `installed: <path>` on success. Run `rust-scaffold help skill install` for argument help.
 
 ## Execution
 
