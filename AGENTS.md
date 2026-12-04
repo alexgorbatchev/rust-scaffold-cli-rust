@@ -32,7 +32,7 @@ Rust command-line consumer of the internal `crates/rust-project-scaffold` packag
 
 ## Boundaries
 
-- Always change a behavioral test when runtime results change and maintain at least 90% line coverage; `scripts/` is excluded. Use red/green and genuine implementation-disable/restoration evidence.
+- For executable behavior changes, add or update meaningful behavioral tests and apply the coverage scope and metrics in the `programming` skill. Use red/green and genuine implementation-disable/restoration evidence.
 - Never modify the original Go source, touch credentials, make live service writes, or publish releases, tags, packages, or deployments without explicit user authorization.
 - Rust artifacts have no published release channel. Do not point installation instructions at original Go release archives.
 - Persist standing rules here in place; keep progress, test results, and handoffs outside agent instructions.
