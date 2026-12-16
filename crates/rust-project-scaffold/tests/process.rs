@@ -103,8 +103,18 @@ async fn timeout_and_cancellation_kill_and_reap_the_owned_process_group() {
                 .unwrap()
                 .parse()
                 .unwrap();
-            let state = fs::read_to_string(format!("/proc/{descendant}/stat"));
-            assert!(state.is_err() || state.unwrap().split_once(") ").unwrap().1.starts_with('Z'));
+            // SIGKILL delivery is asynchronous, so a loaded host may still list the descendant
+            // as running for a moment; it must die well before its 60-second sleep ends.
+            let dead = || {
+                fs::read_to_string(format!("/proc/{descendant}/stat")).map_or(true, |state| {
+                    state.split_once(") ").unwrap().1.starts_with('Z')
+                })
+            };
+            let deadline = std::time::Instant::now() + Duration::from_secs(10);
+            while !dead() && std::time::Instant::now() < deadline {
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+            assert!(dead());
         }
     }
 }
