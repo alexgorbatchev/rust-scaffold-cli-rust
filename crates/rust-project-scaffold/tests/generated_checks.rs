@@ -66,6 +66,7 @@ fn check_generated_projects() {
     let target = target.canonicalize().unwrap();
     for kind in [ProjectKind::Cli, ProjectKind::Library] {
         let directory = projects.path().join(kind.as_str());
+        let coverage_target = projects.path().join(format!("{}-coverage", kind.as_str()));
         let mut options = Options::new(&directory, kind);
         options.name = format!("generated-{}", kind.as_str());
         options.repository = "https://example.com/generated-project".into();
@@ -118,11 +119,17 @@ fn check_generated_projects() {
             steps.push(("package", vec!["package", "--locked", "--offline"]));
         }
         for (step, arguments) in steps {
+            // Coverage reports must include only binaries from this generated project.
+            let step_target = if step == "coverage" {
+                &coverage_target
+            } else {
+                &target
+            };
             let mut command = Command::new(env!("CARGO"));
             command
                 .current_dir(&directory)
                 .args(&arguments)
-                .env("CARGO_TARGET_DIR", &target)
+                .env("CARGO_TARGET_DIR", step_target)
                 .env("CARGO_BUILD_JOBS", "2")
                 .env("CARGO_TERM_COLOR", "never");
             for (key, _) in std::env::vars_os() {
