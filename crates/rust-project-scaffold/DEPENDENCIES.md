@@ -11,18 +11,18 @@ The project retains Alex Gorbatchev's original MIT copyright in `LICENSE`. Its g
 | Dependency | Native use | License |
 | :--- | :--- | :--- |
 | `cap-std` / `cap-fs-ext` 4.0.3 | Directory capabilities, no-follow traversal, native file replacement and rollback | MIT OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception |
-| `uuid` 1.28 | Random private transaction directory names | MIT OR Apache-2.0 |
-| `xattr` 1.6 | Preserve readable Unix extended attributes using file descriptors | MIT OR Apache-2.0 |
+| `uuid` 1.30 | Random private transaction directory names | MIT OR Apache-2.0 |
+| `xattr` 1.7 | Preserve readable Unix extended attributes using file descriptors | MIT OR Apache-2.0 |
 | `minijinja` 3 | Render native templates and relative paths with strict undefined variables | Apache-2.0 |
 | `toml` 1 | Parse Cargo manifests and serialize metadata string literals | MIT OR Apache-2.0 |
-| `syn` 2 | Parse Rust syntax, identifiers, imports, calls, attributes, and macros | MIT OR Apache-2.0 |
+| `syn` 3 | Parse Rust syntax, identifiers, imports, calls, attributes, and macros | MIT OR Apache-2.0 |
 | `semver` 1 | Validate numeric Rust minimum versions | MIT OR Apache-2.0 |
 | `url` 2 | Parse HTTP(S) repository URLs | MIT OR Apache-2.0 |
 | `include_dir` 0.7 | Embed all template assets, including hidden files | MIT |
 | `chrono` 0.4 | Local timestamps and copyright year | MIT OR Apache-2.0 |
 | `whoami` 2.1 | Native username and author fallbacks | MIT OR Apache-2.0 OR BSL-1.0 |
 | `tokio` / `tokio-util` | Owned asynchronous subprocesses, blocking work, cancellation tokens | MIT |
-| `walkdir` 2 | Inspect Rust files without following directory symlinks | MIT OR Unlicense |
+| `walkdir` 3 | Inspect Rust files without following directory symlinks | MIT OR Unlicense |
 | `thiserror` 2 | Typed public failures | MIT OR Apache-2.0 |
 | `libc` 0.2 | Unix process-group termination and descriptor ownership preservation | MIT OR Apache-2.0 |
 | `tempfile` 3 | Native isolated test directories | MIT OR Apache-2.0 |

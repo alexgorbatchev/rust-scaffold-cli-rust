@@ -11,7 +11,7 @@ This Rust CLI preserves the create/inspect workflows and project kinds from [ale
 | Dependency | Purpose | License |
 | --- | --- | --- |
 | `rust-project-scaffold` (local) | Actual rendering, safe publication/recovery, native subprocesses/identity, and Rust inspection | MIT |
-| `cli-command-kit` (local) | Complete command-tree help, alerts, skill drift validation, and display-only home folding | MIT |
+| `cli-command-kit` (pinned Git revision) | Complete command-tree help, alerts, skill drift validation, and display-only home folding | MIT |
 | `clap` 4.6 | Native argument parsing and help routing | MIT OR Apache-2.0 |
 | `clap_complete` 4.6 | Native bash/zsh/fish/PowerShell completion | MIT OR Apache-2.0 |
 | `tokio` 1 | Async process runtime and Ctrl-C lifecycle | MIT |
